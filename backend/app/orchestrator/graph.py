@@ -10,10 +10,6 @@ from __future__ import annotations
 import logging
 from typing import Annotated, Any, TypedDict
 
-from langgraph.checkpoint.memory import MemorySaver
-from langgraph.graph import END, START, StateGraph
-from langgraph.graph.message import add_messages
-
 from app.agents.cost_estimator import run as run_cost
 from app.agents.designer import run as run_designer
 from app.agents.diagram_generator import run as run_diagram
@@ -118,6 +114,9 @@ def proposal_node(state: PipelineState) -> dict[str, Any]:
 
 def build_graph() -> Any:
     """Compile the full 5-node graph with optional cost / diagram branches."""
+    from langgraph.checkpoint.memory import MemorySaver  # deferred
+    from langgraph.graph import END, START, StateGraph  # deferred
+
     g = StateGraph(PipelineState)
 
     g.add_node("extract", extract_node)

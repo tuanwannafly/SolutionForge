@@ -3,9 +3,13 @@
 Lazy-initialises a boto3 Bedrock Runtime client so the rest of the app
 can call `invoke_claude`, `invoke_embed`, etc. without worrying about
 credentials or region. Credentials are resolved by the standard boto3
-chain (env vars -> shared config -> IAM role) — that makes local dev
+chain (env vars -> shared config -> IAM role) -- that makes local dev
 with ``aws sso login`` and ECS task roles both work without code
 changes.
+
+The boto3 import is deferred so unit tests for the agent pipeline can
+run without boto3 installed (the project ships boto3 in the prod
+image, but the test suite mocks the Bedrock surface).
 """
 from __future__ import annotations
 
@@ -14,9 +18,6 @@ import logging
 from functools import lru_cache
 from typing import Any
 
-import boto3
-from botocore.config import Config
-
 from app.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -24,7 +25,11 @@ logger = logging.getLogger(__name__)
 
 @lru_cache
 def get_bedrock_runtime():
-    """Return a cached Bedrock Runtime client."""
+    """Return a cached Bedrock Runtime client. Boto3 is imported lazily
+    so unit tests do not require it."""
+    import boto3  # deferred
+    from botocore.config import Config
+
     settings = get_settings()
     return boto3.client(
         "bedrock-runtime",

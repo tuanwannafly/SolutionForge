@@ -8,8 +8,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Iterable
 
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-
 from app.rag.loaders import Document
 
 
@@ -53,6 +51,8 @@ def chunk_documents(
     chunk_size: int = 800,
     chunk_overlap: int = 120,
 ) -> list[Chunk]:
+    from langchain_text_splitters import RecursiveCharacterTextSplitter  # deferred
+
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,

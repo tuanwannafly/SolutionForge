@@ -10,8 +10,6 @@ import asyncio
 import logging
 from typing import AsyncIterator
 
-from langchain_core.runnables.config import RunnableConfig
-
 from app.orchestrator.graph import get_graph
 from app.schemas.models import AgentEvent
 
@@ -39,7 +37,7 @@ async def run_pipeline_streaming(
         "include_cost": include_cost,
         "include_diagram": include_diagram,
     }
-    config: RunnableConfig = {"configurable": {"thread_id": session_id}}
+    config: dict = {"configurable": {"thread_id": session_id}}
 
     final_state: dict = {}
 

@@ -10,9 +10,6 @@ import logging
 import uuid
 from functools import lru_cache
 
-from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, PointStruct, VectorParams
-
 from app.config import get_settings
 from app.rag.bedrock_client import invoke_embed, invoke_embed_batch
 from app.rag.chunker import Chunk
@@ -23,7 +20,12 @@ VECTOR_DIM = 1024  # Titan Embed Text v2 native dimension
 
 
 @lru_cache
-def get_qdrant() -> QdrantClient:
+def get_qdrant():
+    """Return a cached Qdrant client. The qdrant_client import is
+    deferred so test environments without Qdrant can still load this
+    module."""
+    from qdrant_client import QdrantClient  # deferred
+
     settings = get_settings()
     return QdrantClient(
         url=settings.qdrant_url,
