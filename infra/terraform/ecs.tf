@@ -73,6 +73,25 @@ resource "aws_lb_target_group" "this" {
   }
 }
 
+# Readiness probe (deep). Used by ECS ``HEALTHCHECK`` block on the
+# container so a half-broken task (e.g. Bedrock outage) is taken out
+# of rotation but not killed. The ECS ALB target group still uses
+# /health as the primary -- this is exposed for monitoring tools.
+resource "aws_cloudwatch_metric_alarm" "deep_health" {
+  alarm_name          = "${var.app_name}-deep-health"
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  evaluation_periods  = 2
+  metric_name         = "HTTPCode_Target_5XX_Count"
+  namespace           = "AWS/ApplicationELB"
+  period              = 60
+  statistic           = "Sum"
+  threshold           = 3
+  alarm_description   = "SolutionForge backend is returning 5xx."
+  dimensions = {
+    LoadBalancer = aws_lb.this.arn_suffix
+  }
+}
+
 resource "aws_iam_role" "task_exec" {
   name = "${var.app_name}-task-exec"
 

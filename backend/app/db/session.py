@@ -7,6 +7,7 @@ Designer cites each reference chunk.
 from __future__ import annotations
 
 import json
+from contextlib import contextmanager
 from datetime import datetime
 from typing import Iterator
 from uuid import UUID, uuid4
@@ -42,6 +43,10 @@ class ProposalSession(Base):
 
     requirement = relationship("RequirementRow", back_populates="session", uselist=False)
     architecture = relationship("ArchitectureRow", back_populates="session", uselist=False)
+    proposal_markdown: str | None = Column(Text, nullable=True)
+    proposal_pdf_base64: str | None = Column(Text, nullable=True)
+    cost_json: dict | None = Column(JSON, nullable=True)
+    diagram_json: dict | None = Column(JSON, nullable=True)
 
 
 class RequirementRow(Base):
@@ -78,8 +83,9 @@ def init_db() -> None:
     Base.metadata.create_all(bind=_get_engine())
 
 
+@contextmanager
 def session_scope() -> Iterator[Session]:
-    """Yield a session and commit/rollback on exit."""
+    """Context-managed session scope. Commits on success, rolls back on error."""
     global _SessionLocal
     if _SessionLocal is None:
         _SessionLocal = sessionmaker(bind=_get_engine(), autoflush=False, expire_on_commit=False)
@@ -92,7 +98,6 @@ def session_scope() -> Iterator[Session]:
         raise
     finally:
         session.close()
-
 
 def record_session(session: Session, *, brief: str) -> ProposalSession:
     row = ProposalSession(id=str(uuid4()), brief_text=brief, status="running")

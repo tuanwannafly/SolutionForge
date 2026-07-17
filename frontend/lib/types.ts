@@ -3,6 +3,7 @@ export interface PipelineState {
   running: boolean;
   events: AgentEvent[];
   result: PipelineResult | null;
+  sessionId?: string;
   error: string | null;
 }
 
@@ -21,4 +22,11 @@ export interface PipelineResult {
   cost?: any;
   diagram?: any;
   proposal_markdown?: string;
+}
+
+export interface SessionListItem {
+  id: string;
+  brief_excerpt: string;
+  created_at: string | null;
+  status: string;
 }

@@ -1,0 +1,27 @@
+# pre-commit config for SolutionForge.
+#
+# Install: ``pip install pre-commit && pre-commit install``.
+# Manual run: ``pre-commit run --all-files``.
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.3
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+        files: '^backend/.*\.py$'
+
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v3.3.3
+    hooks:
+      - id: prettier
+        files: '^(frontend/|docs/|.*\.md$).*'
+        types_or: [ts, tsx, javascript, json, markdown, yaml]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: detect-private-key

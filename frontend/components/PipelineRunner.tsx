@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { usePipelineEvents } from "@/lib/usePipelineEvents";
 import type { PipelineState } from "@/lib/types";
 
 interface Props {
@@ -18,13 +17,14 @@ export function PipelineRunner({ children }: Props) {
     brief: "",
     events: [],
     result: null,
+    sessionId: undefined,
     error: null,
   });
   const wsRef = useRef<WebSocket | null>(null);
 
   const start = useCallback((brief: string) => {
     setRunning(true);
-    setState({ brief, events: [], result: null, error: null });
+    setState({ brief, events: [], result: null, sessionId: undefined, error: null });
 
     const wsUrl =
       (process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000") +
@@ -39,14 +39,22 @@ export function PipelineRunner({ children }: Props) {
     ws.onmessage = (msgEvent) => {
       try {
         const event = JSON.parse(msgEvent.data);
-        setState((prev) => ({
-          ...prev,
-          events: [...prev.events, event],
-          result:
+        setState((prev) => {
+          const sessionId =
+            event.node === "session" && event.status === "started"
+              ? event.session_id
+              : prev.sessionId;
+          const result =
             event.node === "pipeline" && event.status === "completed"
               ? event.payload
-              : prev.result,
-        }));
+              : prev.result;
+          return {
+            ...prev,
+            events: [...prev.events, event],
+            result,
+            sessionId: sessionId ?? prev.sessionId,
+          };
+        });
       } catch (err) {
         console.warn("failed to parse event", err);
       }
@@ -63,7 +71,7 @@ export function PipelineRunner({ children }: Props) {
   const reset = useCallback(() => {
     if (wsRef.current) wsRef.current.close();
     setRunning(false);
-    setState({ brief: "", events: [], result: null, error: null });
+    setState({ brief: "", events: [], result: null, sessionId: undefined, error: null });
   }, []);
 
   return <>{children({ state: { ...state, running }, start, reset })}</>;
