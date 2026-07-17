@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ settings.app_env }} proposal</title>
+    <style>
+      body { font-family: 'Inter', system-ui, sans-serif; color: #0f172a; margin: 36px; }
+      h1 { color: #1d4ed8; font-size: 24px; margin-top: 0; }
+      h2 { color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-top: 24px; }
+      h3 { color: #1e40af; margin-bottom: 4px; }
+      table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; font-size: 13px; }
+      td, th { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+      tr:nth-child(even) td { background: #f8fafc; }
+      pre.mermaid-block { background: #f1f5f9; padding: 12px; border-radius: 6px; font-size: 12px; }
+      p, li { font-size: 13px; line-height: 1.55; }
+      ul { padding-left: 22px; }
+      footer { margin-top: 36px; font-size: 11px; color: #64748b; text-align: center; }
+    </style>
+  </head>
+  <body>
+    {{ body_markdown | safe }}
+    <footer>SolutionForge draft -- generated, not customer approved.</footer>
+  </body>
+</html>

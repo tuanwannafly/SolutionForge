@@ -86,14 +86,13 @@ def test_graph_full_pipeline(fake_bedrock) -> None:
     assert "cost" in out
     assert "diagram" in out
     assert "proposal" in out
-    # Node ordering: extract -> design -> (cost || diagram) -> proposal
     assert fake_bedrock.calls[0].startswith("extract:")
     assert fake_bedrock.calls.index("design") > fake_bedrock.calls.index("extract:Build a hello world")
     assert "cost" in fake_bedrock.calls and "diagram" in fake_bedrock.calls
     assert fake_bedrock.calls[-1] == "proposal"
 
 
-def test_graph_skips_cost_when_disabled(fake_bedrock) -> None:
+def test_graph_skips_optional_nodes(fake_bedrock) -> None:
     state_in: PipelineState = {
         "brief": "Test brief",
         "include_cost": False,
@@ -103,3 +102,21 @@ def test_graph_skips_cost_when_disabled(fake_bedrock) -> None:
     assert "cost" not in out
     assert "diagram" not in out
     assert "proposal" in out
+
+
+@pytest.mark.asyncio
+async def test_streaming_runner_emits_events(monkeypatch, fake_bedrock) -> None:
+    """Verify the streaming wrapper produces a deterministic sequence
+    of events when the graph is faked."""
+    from app.orchestrator.streaming_runner import run_pipeline_streaming
+
+    events = []
+    async for ev in run_pipeline_streaming("hello brief", session_id="sess-1"):
+        events.append(ev)
+
+    statuses = [(e.node, e.status) for e in events]
+    # Make sure all 5 nodes show up at least once.
+    nodes = {n for n, _ in statuses}
+    assert nodes == {"extract", "design", "cost", "diagram", "proposal", "pipeline"}
+    # Final event is the pipeline-level completion.
+    assert statuses[-1] == ("pipeline", "completed")
